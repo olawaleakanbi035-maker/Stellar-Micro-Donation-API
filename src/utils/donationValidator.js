@@ -28,7 +28,12 @@ class DonationValidator {
     }
 
     // Check for excessive decimal places (Stellar maximum precision is 7)
-    const decimals = amount.toString().split('.')[1];
+    // Normalize scientific notation (e.g. 1e-8) to fixed-point string to prevent bypassing precision check
+    let strAmount = amount.toString();
+    if (strAmount.includes('e') || strAmount.includes('E')) {
+      strAmount = amount.toFixed(20).replace(/\.?0+$/, '');
+    }
+    const decimals = strAmount.split('.')[1];
     if (decimals && decimals.length > 7) {
       return {
         valid: false,

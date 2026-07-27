@@ -169,12 +169,16 @@ function stripUnknown(data, segmentSchema) {
   const result = {};
   for (const [key, value] of Object.entries(data)) {
     if (Object.prototype.hasOwnProperty.call(fields, key)) {
-      const rules = fields[key];
+      const rules = fields[key] || {};
+      let val = value;
+      if (typeof val === 'string' && rules.trim === true) {
+        val = val.trim();
+      }
       // Recurse into nested objects if the field has its own fields definition
-      if (isPlainObject(value) && rules.fields) {
-        result[key] = stripUnknown(value, rules);
+      if (isPlainObject(val) && rules.fields) {
+        result[key] = stripUnknown(val, rules);
       } else {
-        result[key] = value;
+        result[key] = val;
       }
     } else if (allowUnknown) {
       result[key] = value;

@@ -36,8 +36,8 @@ function escapeField(value) {
     str = String(value);
   }
 
-  // Neutralize formula-injection prefixes
-  if (FORMULA_PREFIXES.has(str.charAt(0))) {
+  // Neutralize formula-injection prefixes, excluding plain negative/positive numeric strings
+  if (FORMULA_PREFIXES.has(str.charAt(0)) && !/^[-+]?\d+(?:\.\d+)?$/.test(str)) {
     str = `'${str}`;
   }
 
